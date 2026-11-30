@@ -7,6 +7,38 @@
 #include "esp32s31_coreboard1.dts"
 #include <dt-bindings/dma/espressif,esp32s31-axi-gdma.h>
 
+&pinctrl {
+	/* J2 pins 26..31 carry D0..D3, CLK and CMD on SDMMC0's IO MUX. */
+	sd_cfg: sd-cfg {
+		sd-clk-pins {
+			pinmux = <ESP32S31_IOMUX(24, 4)>;
+			bias-disable;
+			input-enable;
+			drive-strength = <40>;
+		};
+
+		sd-cmd-data-pins {
+			pinmux = <ESP32S31_IOMUX(20, 4)>,	/* D0 */
+				 <ESP32S31_IOMUX(21, 4)>,	/* D1 */
+				 <ESP32S31_IOMUX(22, 4)>,	/* D2 */
+				 <ESP32S31_IOMUX(23, 4)>,	/* D3 */
+				 <ESP32S31_IOMUX(25, 4)>;	/* CMD */
+			bias-pull-up;
+			input-enable;
+			drive-strength = <40>;
+		};
+	};
+};
+
+&sdmmc0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sd_cfg>;
+	/* The CIU can drive the card directly at the high-speed SDR rate. */
+	clock-frequency = <40000000>;
+	max-frequency = <40000000>;
+	status = "okay";
+};
+
 &axi_gdma {
 	status = "okay";
 };
