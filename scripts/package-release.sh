@@ -86,8 +86,9 @@ Connect the UART0 port of the board. Then flash one of the two ways:
 
 $usage
 
-Console: the same UART port, 115200 8N1, logged in as root. SSH takes root
-only with a key: add it to /root/.ssh/authorized_keys from the console.
+The UART console logs in as root at 115200 8N1. For SSH, copy your .pub
+file to the top of the ESP32S31 FAT drive before booting. On a flash-only
+module, add the public key to /root/.ssh/authorized_keys from the console.
 
 The images contain free software. The licence texts and the sources are
 in esp32s31-linux-$version-licenses.tar.xz and
