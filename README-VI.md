@@ -173,6 +173,30 @@ Test trên Function-CoreBoard-1 với shield AMOLED CO5300 (bản
 Bản `esp32s31` và `korvo1` được test trên Korvo-1 như ở
 [upstream](https://github.com/annoyedmilk/esp32-s31-linux#tested-hardware).
 
+## Chân SD cho ESP32-S31 thường
+
+Khe microSD trên shield đã nối sẵn các chân này. Với module ESP32-S31
+thường, nối breakout microSD y hệt (SDMMC slot 0, 4-bit, 40 MHz):
+
+![Breakout microSD, chân SDIO](docs/microsd-sdio-breakout.png)
+
+| Breakout | ESP32-S31 |
+| --- | --- |
+| 3V | 3V3 |
+| GND | GND |
+| CLK | GPIO24 |
+| CMD | GPIO25 |
+| D0 | GPIO20 |
+| D1 | GPIO21 |
+| D2 | GPIO22 |
+| D3 | GPIO23 |
+| DET | — (không dùng; kernel tự dò thẻ) |
+
+Chân SPI của breakout (SO, SI, CS) dùng cho Arduino/ESP-IDF, không
+dùng cho image Linux này. Bản `esp32s31` gốc boot từ flash, không có
+SDMMC — muốn boot module thường từ SD thì bật SDMMC slot 0 trong DTS
+như trong `esp32s31_coreboard1_amoled.dts` rồi build lại.
+
 ## Build từ source
 
 Trên Linux (hoặc WSL2), với ESP-IDF ở `~/esp/esp-idf` đúng commit trong

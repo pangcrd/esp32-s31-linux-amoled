@@ -174,6 +174,31 @@ esp32s31 -p PORT chip-id` shows the revision of your board.
 The `esp32s31` and `korvo1` builds are tested on the Korvo-1 as in
 [upstream](https://github.com/annoyedmilk/esp32-s31-linux#tested-hardware).
 
+## SD card pinout (plain ESP32-S31)
+
+The shield slot is already wired to these pins. On a plain ESP32-S31
+module, wire a microSD breakout the same way (SDMMC slot 0, 4-bit,
+40 MHz):
+
+![microSD breakout, SDIO pins](docs/microsd-sdio-breakout.png)
+
+| Breakout | ESP32-S31 |
+| --- | --- |
+| 3V | 3V3 |
+| GND | GND |
+| CLK | GPIO24 |
+| CMD | GPIO25 |
+| D0 | GPIO20 |
+| D1 | GPIO21 |
+| D2 | GPIO22 |
+| D3 | GPIO23 |
+| DET | — (not used; the kernel polls for the card) |
+
+The breakout's SPI pins (SO, SI, CS) are for Arduino/ESP-IDF, not for
+this Linux image. The stock `esp32s31` build boots from flash without
+SDMMC — to boot a plain module from SD, enable SDMMC slot 0 in the DTS
+as in `esp32s31_coreboard1_amoled.dts` and rebuild.
+
 ## Build from source
 
 On Linux (or WSL2), with ESP-IDF at `~/esp/esp-idf` at the commit in
