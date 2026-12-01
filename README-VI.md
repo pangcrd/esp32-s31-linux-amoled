@@ -35,7 +35,7 @@ trong hai thì board không boot:
 
 ### 1. Nạp `flash.bin` bằng ESP Forge
 
-Mở [ESP Forge](https://esp-forge.pangcrd.com) bằng Chrome hoặc Edge,
+Mở [ESP Forge](https://tools.pangcrd.com/flasher) bằng Chrome hoặc Edge,
 chọn firmware dưới đây rồi nạp. Không cần cài đặt gì.
 
 ![Chọn firmware Linux 7.3 ESP32-S31 Core Function Board trong ESP Forge](docs/esp-forge-choose-firmware.png)
@@ -88,6 +88,26 @@ chiếu trên board bằng
 Ghi lại image sẽ sinh host key mới; nếu SSH báo key đã đổi, kiểm tra
 fingerprint mới trên board, chạy `ssh-keygen -R <địa-chỉ-IP>`, kết nối
 lại và chỉ chấp nhận fingerprint khớp.
+
+**SSH vẫn bị chặn?** Đã có file `.pub` mà vẫn không vào được, kiểm tra
+trên board (serial):
+
+```sh
+ls -la /etc/dropbear/           # host key phải tồn tại
+cat /root/.ssh/authorized_keys  # phải có public key của bạn
+```
+
+- `authorized_keys` trống: key chưa được nhập — kiểm tra file `.pub`
+  có ở thư mục gốc ổ FAT không rồi reboot.
+- `REMOTE HOST IDENTIFICATION HAS CHANGED`: host key đã đổi sau khi ghi
+  lại image. Trên Windows, xóa entry cũ rồi kết nối lại:
+
+```bat
+ssh-keygen -f %USERPROFILE%\.ssh\known_hosts -R <địa-chỉ-IP>
+ssh root@<địa-chỉ-IP>
+```
+
+Kiểm tra fingerprint mới trên board trước khi gõ `yes`.
 
 **Dùng thiết bị boot đáng tin.** Ai cầm được thẻ/stick đều có thể thêm
 public key của họ vào FAT và đăng nhập root. Nhưng cầm được thiết bị thì

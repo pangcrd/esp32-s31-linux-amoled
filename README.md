@@ -35,7 +35,7 @@ board will not boot without both:
 
 ### 1. Flash `flash.bin` with ESP Forge
 
-Open [ESP Forge](https://esp-forge.pangcrd.com) in Chrome or Edge, pick
+Open [ESP Forge](https://tools.pangcrd.com/flasher) in Chrome or Edge, pick
 the firmware below, and flash. No install needed.
 
 ![Choose the Linux 7.3 ESP32-S31 Core Function Board firmware in ESP Forge](docs/esp-forge-choose-firmware.png)
@@ -88,6 +88,26 @@ Rewriting the image generates a fresh host key; if SSH reports a changed
 key, verify the new fingerprint on the board, run
 `ssh-keygen -R <board-ip>`, reconnect, and accept only the matching
 fingerprint.
+
+**SSH still blocked?** With the `.pub` file in place, check on the
+board (serial console):
+
+```sh
+ls -la /etc/dropbear/           # host keys must exist
+cat /root/.ssh/authorized_keys  # your public key must be listed
+```
+
+- `authorized_keys` empty: the key was not imported — check the `.pub`
+  is at the top of the FAT drive and reboot.
+- `REMOTE HOST IDENTIFICATION HAS CHANGED`: the host key changed after
+  an image rewrite. On Windows, drop the old entry and reconnect:
+
+```bat
+ssh-keygen -f %USERPROFILE%\.ssh\known_hosts -R <board-ip>
+ssh root@<board-ip>
+```
+
+Verify the new fingerprint on the board before typing `yes`.
 
 **Use trusted boot media.** Anyone with physical access can add their
 own public key to the FAT and obtain a root login. That same access
