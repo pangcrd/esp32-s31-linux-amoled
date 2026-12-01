@@ -124,8 +124,9 @@ file on every public-key authentication, so imports need no daemon
 restart. The importer only reads the FAT files. Wi-Fi reads
 `wpa_supplicant.conf` at S40 and autostart reads `autostart.sh` at S95.
 
-A fresh shared image has no authorized key. With no public key on the
-FAT, root SSH login fails and the serial root shell remains available.
+A fresh shared image has no `/root/.ssh/authorized_keys`. If the boot FAT
+contains no valid public key, that file stays absent. Root SSH login then
+fails, and the serial console still gives a root shell without a password.
 Keys imported earlier persist on the rootfs. To revoke one, remove its
 line from the board's `authorized_keys` and its source from the FAT.
 When migrating the owner's board, copy the existing WSL

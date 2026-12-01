@@ -18,24 +18,35 @@ chmod 700 "$sshdir"
 # Serialize a manual start with rcS without creating a lock file.
 exec 9<"$sshdir"
 flock -x 9
-if [ -e "$keys" ]; then chmod 600 "$keys"; fi
+
+set -- "$DISK_MNT"/*.pub "$DISK_MNT"/.*.pub "$DISK_MNT"/.pub "$DISK_MNT"/authorized_keys
+new_file=no
+if [ ! -e "$keys" ]; then
+	# Leave a fresh root unprovisioned when none of the names is a file.
+	while [ "$#" -gt 0 ] && [ ! -f "$1" ]; do shift; done
+	if [ "$#" -eq 0 ]; then
+		echo 'sshkey: no new keys'
+		exit 0
+	fi
+	: >> "$keys"
+	new_file=yes
+fi
+chmod 600 "$keys"
 
 cr=$(printf '\r')
 algo='(ssh-(rsa|ed25519)|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)'
 format="^${algo}[[:blank:]]+AAAA[A-Za-z0-9+/]{64,}={0,2}([[:blank:]].*)?$"
 imported=no
-for file in "$DISK_MNT"/*.pub "$DISK_MNT"/.*.pub "$DISK_MNT"/.pub "$DISK_MNT"/authorized_keys; do
+for file do
 	[ -f "$file" ] && [ -r "$file" ] || continue
 	while IFS= read -r line || [ -n "$line" ]; do
 		line=${line%"$cr"}
 		case $line in ssh-*|ecdsa-*|sk-*) ;; *) continue ;; esac
 		printf '%s\n' "$line" | LC_ALL=C grep -Eq "$format" || continue
-		if [ -f "$keys" ]; then
-			if grep -Fqx -e "$line" "$keys"; then
-				continue
-			else
-				[ "$?" -eq 1 ] || exit 1
-			fi
+		if grep -Fqx -e "$line" "$keys"; then
+			continue
+		else
+			[ "$?" -eq 1 ] || exit 1
 		fi
 
 		# The SSH wire blob starts with a length-prefixed algorithm name.
@@ -55,4 +66,8 @@ EOF
 		printf 'sshkey: imported 1 key from %s\n' "$file"
 	done < "$file"
 done
-[ "$imported" = yes ] || echo 'sshkey: no new keys'
+if [ "$imported" = no ]; then
+	# A source may have contained only comments or invalid lines.
+	if [ "$new_file" = yes ] && [ ! -s "$keys" ]; then rm -f "$keys"; fi
+	echo 'sshkey: no new keys'
+fi
