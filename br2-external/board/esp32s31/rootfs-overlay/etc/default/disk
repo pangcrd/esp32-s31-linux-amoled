@@ -1,5 +1,5 @@
-# The disk with the root: the microSD card of the Korvo-1 (mounted on
-# /mnt/sd) or the USB stick of the Function-CoreBoard-1 (on /mnt/usb).  p1
+# The Korvo-1 mounts its FAT partition on /mnt/sd. The Function-CoreBoard-1
+# uses /mnt/usb for both the microSD card and the USB stick.  p1
 # is FAT, p2 is the root, p3 is swap.  The names come from the root device,
 # so a second USB disk does not change them.  The module alone has its root
 # in the flash: the names stay empty.  S05swap.sh, S10sdcard.sh, S11pstore,
@@ -13,7 +13,15 @@ done < /proc/self/mountinfo
 	[ "$_k" = DEVNAME ] && _name=$_v && break
 done < /sys/dev/block/$_dev/uevent
 case $_name in
-mmcblk?p2) DISK=/dev/${_name%p2} DISK_MNT=/mnt/sd ;;
+mmcblk?p2)
+	DISK=/dev/${_name%p2} DISK_MNT=/mnt/sd
+	while IFS= read -r _line; do
+		if [ "$_line" = IMAGE_ID=esp32s31-linux-coreboard1 ]; then
+			DISK_MNT=/mnt/usb
+			break
+		fi
+	done < /usr/lib/os-release
+	;;
 sd?2) DISK=/dev/${_name%2} DISK_MNT=/mnt/usb ;;
 *) _name= ;;
 esac

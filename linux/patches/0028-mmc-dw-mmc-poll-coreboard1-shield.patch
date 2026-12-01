@@ -1,0 +1,29 @@
+Subject: [PATCH] mmc: dw_mmc: poll the removable S31 CoreBoard slot
+
+The CoreBoard shield pinctrl routes CLK, CMD and DAT0..3. There is no
+verified route for the controller's native card-detect input. With the
+default DesignWare setup, CDETECT can keep the kernel from trying the
+card, including while waiting for the root filesystem.
+
+Use the MMC core's removable-card polling on this board when the slot
+has no described CD GPIO. A shield with a documented GPIO can still
+select it with cd-gpios. The Korvo uses its own non-removable setup.
+
+---
+diff --git a/drivers/mmc/host/dw_mmc.c b/drivers/mmc/host/dw_mmc.c
+--- a/drivers/mmc/host/dw_mmc.c
++++ b/drivers/mmc/host/dw_mmc.c
+@@ -2849,6 +2849,13 @@ static int dw_mci_init_host(struct dw_mci *host)
+ 	ret = mmc_of_parse(mmc);
+ 	if (ret)
+ 		return ret;
++
++	/* The CoreBoard shield pinctrl has no native CD input route. */
++	if (of_device_is_compatible(host->dev->of_node, "esp,esp32s31-dw-mshc") &&
++	    of_machine_is_compatible("esp,esp32s31-function-coreboard-1") &&
++	    mmc_card_is_removable(mmc) &&
++	    !device_property_present(host->dev, "cd-gpios"))
++		mmc->caps |= MMC_CAP_NEEDS_POLL;
+ 
+ 	mmc_of_parse_clk_phase(host->dev, &host->phase_map);
+ 

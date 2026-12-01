@@ -54,6 +54,12 @@ if [ -n "$(find "$BR2_EXTERNAL_ESP32S31_PATH/../local-overlay" -mindepth 1 ! -na
 	: >"$BINARIES_DIR/local-overlay-used"
 fi
 
+# An incremental build can still have the deleted CoreBoard overlay key.
+# Private builds may supply their own authorized_keys through local-overlay.
+if [ "$board" = coreboard1 ] && [ ! -f "$BR2_EXTERNAL_ESP32S31_PATH/../local-overlay/root/.ssh/authorized_keys" ]; then
+	rm -f "$1/root/.ssh/authorized_keys"
+fi
+
 # Buildroot copies the overlays with go=rX; local-overlay/ can add a key here.
 chmod 600 "$1/etc/wpa_supplicant.conf"
 if [ -e "$1/etc/default/mqtt" ]; then

@@ -33,11 +33,13 @@ of the two boards.
 | Board | Build | Root | Release files |
 | --- | --- | --- | --- |
 | ESP32-S31-WROOM-3-N16R16V module alone, on any board with UART0 | `esp32s31` (the default) | flash | `*-esp32s31-flash.zip` |
-| ESP32-S31-Function-CoreBoard-1 | `coreboard1` | USB stick | `*-coreboard1-flash.zip`, `*-coreboard1-usb.img.xz` |
+| ESP32-S31-Function-CoreBoard-1 | `coreboard1` | USB stick, or shield microSD with the AMOLED build | `*-coreboard1-flash.zip`, `*-coreboard1-usb.img.xz` |
 | ESP32-S31-Korvo-1 | `korvo1` | microSD card | `*-korvo1-flash.zip`, `*-korvo1-sdcard.img.xz` |
 
-1. Get the files of your board from the newest
-   [release](https://github.com/annoyedmilk/esp32-s31-linux/releases).
+1. For SSH setup from Windows, use this fork's CoreBoard1 AMOLED
+   `flash.bin` and `sdcard.img` from the same build. See the
+   [AMOLED build instructions](docs/amoled-spi-debug.md). For the standard
+   upstream images, use the [upstream releases](https://github.com/annoyedmilk/esp32-s31-linux/releases).
 2. Install the tested esptool: `pip install "esptool==5.5.0"`
    (the version in `bootloader/esptool.version`).
 3. Connect the UART port of the board. On the Korvo-1, this is the UART
@@ -47,14 +49,38 @@ of the two boards.
 5. Write the disk image, for example with balenaEtcher. All data on the
    disk is lost. Korvo-1: write `*-korvo1-sdcard.img.xz` to a microSD card.
    Function-CoreBoard-1: write `*-coreboard1-usb.img.xz` to a USB stick.
-   Put the disk into the board. The module alone needs no disk.
-6. Open a terminal on the same port at 115200 baud. Push reset. When the
-   console shows `=== ESP32-S31 Linux / Buildroot ===`, you are root.
+   For the AMOLED build, write `sdcard.img` to either the shield microSD
+   or the USB stick. Leave the disk in your PC to add the Wi-Fi settings
+   and SSH public key below. The module alone needs no disk.
+6. Eject the disk, insert it in the board and reset. Use only one copy of
+   the CoreBoard boot image at a time. The USB and SD copies have the
+   same root PARTUUID, `45533331-02`. For a serial shell, open the UART
+   port at 115200 baud. The console logs in as root without a password.
 
 On the Korvo-1, the LCD also shows a console. Connect a USB keyboard and
 log in on `tty1`: it starts a `tmux` desktop.
 
 ### Wi-Fi
+
+On Windows, open the `ESP32S31` FAT drive in File Explorer. In Notepad,
+save the following as `wpa_supplicant.conf` at the top of the drive.
+Choose **All files** so Notepad keeps the exact name, and save as UTF-8
+without a BOM. Replace the two placeholders and keep the quotes.
+
+```text
+ctrl_interface=/var/run/wpa_supplicant
+update_config=1
+network={
+    ssid="YOUR_SSID"
+    psk="YOUR_PASSWORD"
+}
+```
+
+The board reads this file on boot. It contains the Wi-Fi password in
+plaintext. On Linux or WSL you can instead append a network block to
+the FAT file with `wpa_passphrase "<ssid>" "<passphrase>" >> wpa_supplicant.conf`
+from the directory containing it. On the board, these commands append
+the network to its local configuration and reconnect.
 
 ```sh
 wpa_passphrase "<ssid>" "<passphrase>" >> /etc/wpa_supplicant.conf
@@ -70,21 +96,55 @@ without a console can get its network from a computer.
 
 ### SSH
 
-The consoles log in as root. Dropbear takes root over SSH only with a key.
-On the console of the board, add your public key (one line):
+1. In Windows PowerShell or Command Prompt, run `ssh-keygen -t ed25519`
+   and accept the default path. If you already have a key, use its
+   existing `.pub` file. Keep the private key on your PC.
+2. In File Explorer, enter `%USERPROFILE%\.ssh` and copy
+   `id_ed25519.pub` to the top of the `ESP32S31` FAT drive. You can
+   supply several `*.pub` files or one file named `authorized_keys`
+   with one plain OpenSSH public key per line. Windows CRLF is accepted.
+3. Eject the disk and boot the board with it. Connect with
+   `ssh root@<board-ip>` using the address in your router's DHCP leases,
+   or try `ssh root@esp32s31.local`. Key setup requires only Windows
+   OpenSSH and File Explorer.
 
-```sh
-mkdir -p /root/.ssh && chmod 700 /root/.ssh && echo 'ssh-ed25519 AAAA... you@host' >> /root/.ssh/authorized_keys && chmod 600 /root/.ssh/authorized_keys && sync
-```
+On first contact, verify the displayed **ECDSA host fingerprint** before
+typing `yes`. The board's serial command is
+`dropbearkey -y -f /etc/dropbear/dropbear_ecdsa_host_key`. A board owner
+can also provide that fingerprint to another user. Rewriting the rootfs
+generates a fresh host key. If Windows reports a changed key, verify the
+new fingerprint on the board, run `ssh-keygen -R <board-ip>` (or the
+hostname you used), reconnect, and accept only the matching fingerprint.
 
-Read the address with `ip -4 addr show wlan0` (`eth0` on the
-Function-CoreBoard-1 with a cable), then `ssh root@<address>`, or use
-`ssh root@esp32s31.local` (mDNS). To check the
-host key, run `dropbearkey -y -f /etc/dropbear/dropbear_ed25519_host_key |
-tail -1` on the console. A new disk image or `make sdroot` gives the board a
-new host key and no `authorized_keys`; then run `ssh-keygen -R <address>`
-on your computer. For your own builds, put the key into
-`local-overlay/root/.ssh/authorized_keys`.
+At boot, `S10sdcard.sh` mounts partition 1 of the device providing the
+rootfs. The CoreBoard uses `/mnt/usb` with either medium. A second USB
+disk attached later cannot change which partition the importer reads.
+`S49sshkey` skips an absent or failed FAT mount and runs before
+`S50dropbear`. It appends each new key line once and sets
+`/root/.ssh` to 700 and `authorized_keys` to 600. Dropbear reads the
+file on every public-key authentication, so imports need no daemon
+restart. The importer only reads the FAT files. Wi-Fi reads
+`wpa_supplicant.conf` at S40 and autostart reads `autostart.sh` at S95.
+
+A fresh shared image has no `/root/.ssh/authorized_keys`. If the boot FAT
+contains no valid public key, that file stays absent. Root SSH login then
+fails, and the serial console still gives a root shell without a password.
+Keys imported earlier persist on the rootfs. To revoke one, remove its
+line from the board's `authorized_keys` and its source from the FAT.
+When migrating the owner's board, copy the existing WSL
+`~/.ssh/id_ed25519.pub` onto the FAT before booting the new image, or
+copy it later and reboot to restore SSH access. On a flash-only module,
+install the public key through the serial root shell.
+
+For a shared CoreBoard build, the post-build hook clears the old overlay
+key from a reused Buildroot target directory. Personal builds can still
+supply `local-overlay/root/.ssh/authorized_keys`. The release packager
+excludes builds that used the private overlay.
+
+**Use trusted boot media.** Anyone with physical access can add their own
+public key to the FAT and obtain a root login. That same access already
+lets them modify the ext4 rootfs directly. Use this maker-board image
+only where you control the SD card or USB stick.
 
 ## Features
 
