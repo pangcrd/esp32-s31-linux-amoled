@@ -178,19 +178,22 @@ Bản `esp32s31` và `korvo1` được test trên Korvo-1 như ở
 Khe microSD trên shield đã nối sẵn các chân này. Với module ESP32-S31
 thường, nối breakout microSD y hệt (SDMMC slot 0, 4-bit, 40 MHz):
 
-![Breakout microSD, chân SDIO](docs/microsd-sdio-breakout.png)
-
-| Breakout | ESP32-S31 |
-| --- | --- |
-| 3V | 3V3 |
-| GND | GND |
-| CLK | GPIO24 |
-| CMD | GPIO25 |
-| D0 | GPIO20 |
-| D1 | GPIO21 |
-| D2 | GPIO22 |
-| D3 | GPIO23 |
-| DET | — (không dùng; kernel tự dò thẻ) |
+<table>
+<tr>
+<td rowspan="10" valign="top"><img src="docs/microsd-sdio-breakout.png" width="320" alt="Breakout microSD, chân SDIO"></td>
+<th>Breakout</th>
+<th>ESP32-S31</th>
+</tr>
+<tr><td>3V</td><td>3V3</td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>CLK</td><td>GPIO24</td></tr>
+<tr><td>CMD</td><td>GPIO25</td></tr>
+<tr><td>D0</td><td>GPIO20</td></tr>
+<tr><td>D1</td><td>GPIO21</td></tr>
+<tr><td>D2</td><td>GPIO22</td></tr>
+<tr><td>D3</td><td>GPIO23</td></tr>
+<tr><td>DET</td><td>— (không dùng; kernel tự dò thẻ)</td></tr>
+</table>
 
 Chân SPI của breakout (SO, SI, CS) dùng cho Arduino/ESP-IDF, không
 dùng cho image Linux này. Bản `esp32s31` gốc boot từ flash, không có

@@ -180,19 +180,22 @@ The shield slot is already wired to these pins. On a plain ESP32-S31
 module, wire a microSD breakout the same way (SDMMC slot 0, 4-bit,
 40 MHz):
 
-![microSD breakout, SDIO pins](docs/microsd-sdio-breakout.png)
-
-| Breakout | ESP32-S31 |
-| --- | --- |
-| 3V | 3V3 |
-| GND | GND |
-| CLK | GPIO24 |
-| CMD | GPIO25 |
-| D0 | GPIO20 |
-| D1 | GPIO21 |
-| D2 | GPIO22 |
-| D3 | GPIO23 |
-| DET | — (not used; the kernel polls for the card) |
+<table>
+<tr>
+<td rowspan="10" valign="top"><img src="docs/microsd-sdio-breakout.png" width="320" alt="microSD breakout, SDIO pins"></td>
+<th>Breakout</th>
+<th>ESP32-S31</th>
+</tr>
+<tr><td>3V</td><td>3V3</td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>CLK</td><td>GPIO24</td></tr>
+<tr><td>CMD</td><td>GPIO25</td></tr>
+<tr><td>D0</td><td>GPIO20</td></tr>
+<tr><td>D1</td><td>GPIO21</td></tr>
+<tr><td>D2</td><td>GPIO22</td></tr>
+<tr><td>D3</td><td>GPIO23</td></tr>
+<tr><td>DET</td><td>— (not used; the kernel polls for the card)</td></tr>
+</table>
 
 The breakout's SPI pins (SO, SI, CS) are for Arduino/ESP-IDF, not for
 this Linux image. The stock `esp32s31` build boots from flash without
