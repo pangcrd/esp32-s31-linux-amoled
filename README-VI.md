@@ -192,7 +192,7 @@ thường, nối breakout microSD y hệt (SDMMC slot 0, 4-bit, 40 MHz):
 
 <table>
 <tr>
-<td rowspan="10" valign="top"><img src="docs/microsd-sdio-breakout-rbg.png" width="320" alt="Breakout microSD, chân SDIO"></td>
+<td rowspan="10" valign="middle"><img src="docs/microsd-sdio-breakout-rbg.png" width="320" alt="Breakout microSD, chân SDIO"></td>
 <th>Breakout</th>
 <th>ESP32-S31</th>
 </tr>
