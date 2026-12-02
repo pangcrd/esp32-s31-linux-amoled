@@ -109,6 +109,18 @@ ssh root@<board-ip>
 
 Verify the new fingerprint on the board before typing `yes`.
 
+**Check the network.** On the board (serial or SSH):
+
+```sh
+iw dev wlan0 link        # Wi-Fi link: SSID and signal
+ip addr show wlan0       # Wi-Fi IP address
+ip addr show eth0        # Ethernet IP address (CoreBoard-1)
+wpa_cli status           # wpa_supplicant state
+```
+
+No IP on `wlan0` means the board is not on the network — check
+`wpa_supplicant.conf` on the FAT and reboot.
+
 **Use trusted boot media.** Anyone with physical access can add their
 own public key to the FAT and obtain a root login. That same access
 already lets them modify the ext4 rootfs directly. Use this image only

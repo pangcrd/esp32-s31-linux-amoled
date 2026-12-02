@@ -109,6 +109,18 @@ ssh root@<địa-chỉ-IP>
 
 Kiểm tra fingerprint mới trên board trước khi gõ `yes`.
 
+**Kiểm tra mạng.** Trên board (serial hoặc SSH):
+
+```sh
+iw dev wlan0 link        # Link Wi-Fi: SSID và tín hiệu
+ip addr show wlan0       # Địa chỉ IP Wi-Fi
+ip addr show eth0        # Địa chỉ IP Ethernet (CoreBoard-1)
+wpa_cli status           # Trạng thái wpa_supplicant
+```
+
+`wlan0` không có IP nghĩa là board chưa vào mạng — kiểm tra
+`wpa_supplicant.conf` trên FAT rồi reboot.
+
 **Dùng thiết bị boot đáng tin.** Ai cầm được thẻ/stick đều có thể thêm
 public key của họ vào FAT và đăng nhập root. Nhưng cầm được thiết bị thì
 cũng sửa được trực tiếp rootfs ext4 rồi. Chỉ dùng image này ở nơi bạn
