@@ -194,7 +194,7 @@ module, wire a microSD breakout the same way (SDMMC slot 0, 4-bit,
 
 <table>
 <tr>
-<td rowspan="10" valign="top"><img src="docs/microsd-sdio-breakout.png" width="320" alt="microSD breakout, SDIO pins"></td>
+<td rowspan="10" valign="top"><img src="docs/microsd-sdio-breakout-rbg.png" width="320" alt="microSD breakout, SDIO pins"></td>
 <th>Breakout</th>
 <th>ESP32-S31</th>
 </tr>
