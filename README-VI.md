@@ -21,6 +21,8 @@ microSD** cho bản Function-CoreBoard-1, cùng tính năng tự nhập SSH key
 tính năng userspace nâng cao (Wi-Fi AP, Bluetooth, Thread, MQTT, GPIO,
 I2C, WireGuard, firewall) xem ở đó, không lặp lại ở đây.
 
+![ESP32-S31 Function-CoreBoard-1 với shield AMOLED CO5300 — phần cứng bản MOD](docs/esp32-s31-coreboard1-mod.jpg)
+
 [docs/internals.md](docs/internals.md) giải thích port này hoạt động ra
 sao. [CHANGELOG.md](CHANGELOG.md) liệt kê thay đổi từng release.
 

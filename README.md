@@ -21,6 +21,8 @@ boot** to the Function-CoreBoard-1 build, plus SSH key auto-import (see
 advanced userspace features (Wi-Fi AP, Bluetooth, Thread, MQTT, GPIO,
 I2C, WireGuard, firewall) are documented there, not repeated here.
 
+![ESP32-S31 Function-CoreBoard-1 with the CO5300 AMOLED shield — the MOD hardware](docs/esp32-s31-coreboard1-mod.jpg)
+
 [docs/internals.md](docs/internals.md) tells how the port works.
 [CHANGELOG.md](CHANGELOG.md) lists the changes of each release.
 
