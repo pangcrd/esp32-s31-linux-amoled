@@ -1008,6 +1008,7 @@ static int co5300fb_init_sequence(struct co5300fb *p)
 static int co5300fb_reset_and_init(struct co5300fb *p)
 {
 	int ret;
+	msleep(1000);
 
 	ret = gpiod_direction_output_raw(p->reset, 0);
 	co5300fb_trace_reset(p, 0, ret);
