@@ -239,6 +239,31 @@ minutes. `make help` shows all targets. For macOS (Buildroot runs in a
 container) and the other boards, see the
 [upstream build instructions](https://github.com/annoyedmilk/esp32-s31-linux#build-from-source).
 
+## Compile your own program
+
+A normal user-space program — a plain `main.c` with `printf`, files,
+sockets, `/dev/i2c-0` and so on — does not need a Linux rebuild or a
+kernel driver. Cross-compile it on your PC, copy the binary to the
+board, and run it like any Linux program.
+
+The compiler comes from building the image from source once (above).
+Buildroot leaves it in the build output:
+
+```sh
+build/br-output-coreboard1-amoled/host/bin/riscv32-buildroot-linux-musl-gcc -O2 -o hello main.c
+scp hello root@<board-ip>:/root/
+ssh root@<board-ip> 'chmod +x /root/hello && /root/hello'
+```
+
+Use this compiler, not a generic `riscv64-linux-gnu-gcc`: the board is
+rv32 with musl libc and a soft-float userspace, so a 64-bit glibc
+binary will not run. If you only flashed a ready-made image, you do
+not have the compiler yet — build from source once to get it.
+
+Editing the program is then just recompile and `scp` over the old
+binary. The file lives in `/root` on the boot media, so it survives
+reboots; it is lost only when the disk image is rewritten.
+
 ## Updates
 
 From v1.0.0, the releases of one major version keep these interfaces:

@@ -237,6 +237,31 @@ python -m esptool --chip esp32s31 merge-bin -o build/coreboard1/flash.bin @build
 container) và các board khác, xem
 [hướng dẫn build của upstream](https://github.com/annoyedmilk/esp32-s31-linux#build-from-source).
 
+## Biên dịch chương trình của bạn
+
+Một chương trình user-space thông thường — file `main.c` với `printf`,
+đọc ghi file, socket, `/dev/i2c-0`... — không cần build lại Linux,
+không cần kernel driver. Biên dịch chéo (cross-compile) trên PC, chép
+file thực thi lên board rồi chạy như chương trình Linux bình thường.
+
+Compiler có được sau khi build image từ source một lần (mục trên).
+Buildroot để nó trong thư mục build:
+
+```sh
+build/br-output-coreboard1-amoled/host/bin/riscv32-buildroot-linux-musl-gcc -O2 -o hello main.c
+scp hello root@<ip-board>:/root/
+ssh root@<ip-board> 'chmod +x /root/hello && /root/hello'
+```
+
+Dùng đúng compiler này, đừng dùng `riscv64-linux-gnu-gcc` chung chung:
+board là rv32, libc musl, userspace soft-float, nên file 64-bit glibc
+sẽ không chạy được. Nếu bạn chỉ nạp image dựng sẵn thì chưa có
+compiler — build từ source một lần để lấy nó.
+
+Sau đó sửa chương trình chỉ là biên dịch lại rồi `scp` chép đè file cũ.
+File nằm trong `/root` trên thiết bị boot nên tắt mở lại board vẫn còn,
+chỉ mất khi ghi lại disk image từ đầu.
+
 ## Cập nhật
 
 Từ v1.0.0, các release cùng major version giữ nguyên các giao diện sau:
